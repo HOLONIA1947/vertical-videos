@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סרטונים אנכיים – הפועל חולון</title>
+<style>
+  @font-face{font-family:"Almoni";font-weight:400;font-display:swap;
+    src:url("https://static.parastorage.com/fonts/v2/76d80fe4-b79d-4bef-a3db-00137d89108f/v1/almoni-dl-aaa-400.woff2") format("woff2")}
+  @font-face{font-family:"Almoni";font-weight:700;font-display:swap;
+    src:url("https://static.parastorage.com/fonts/v2/70866fe5-6b83-4766-9492-72b6a07a286c/v1/almoni-dl-aaa-700.woff2") format("woff2")}
+
+  :root{--purple:#4a1260;--dark:#2b0a38;--accent:#ffc72c;--card:210px;--gap:17px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff;font-family:"Almoni","Heebo",Arial,sans-serif;color:var(--purple);overflow:hidden}
+  .wrap{max-width:1240px;margin:0 auto;padding:12px 16px}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  h2{font-size:42px;line-height:1.1}
+  .more{color:var(--purple);font-size:18px;text-decoration:none}
+  .more:hover{text-decoration:underline}
+
+  .stage{position:relative}
+  .strip{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .card{position:relative;flex:0 0 var(--card);aspect-ratio:9/16;border-radius:10px;overflow:hidden;
+    scroll-snap-align:start;background:linear-gradient(160deg,#7a3a96,var(--dark))}
+  .card button{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#fff;
+    font:inherit;text-align:right;cursor:pointer;text-decoration:none;display:block}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+  .card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .card button[hidden]{display:none}
+  .shade{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(43,10,56,.95))}
+  .title{position:absolute;right:12px;left:12px;bottom:12px;font-size:17px;font-weight:700;line-height:1.3;
+    unicode-bidi:plaintext;text-align:right;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .new{position:absolute;top:12px;right:12px;background:var(--accent);color:var(--dark);
+    font-size:12px;font-weight:700;line-height:1;padding:4px 9px;border-radius:20px}
+  .play{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;
+    background:var(--accent);display:grid;place-items:center;opacity:0;transition:opacity .2s}
+  .play::before{content:"";border-style:solid;border-width:9px 0 9px 15px;
+    border-color:transparent transparent transparent var(--dark);margin-left:4px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  @media (hover:hover){.card:hover img{transform:scale(1.04)} .card:hover .play{opacity:1}}
+  @media (hover:none){.play{opacity:.85}}
+
+  .arrow{direction:ltr;position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border:0;border-radius:50%;
+    background:#fff;color:var(--purple);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:2}
+  .arrow[hidden]{display:none}
+  .prev{right:-10px}.next{left:-10px}
+
+  @media (max-width:600px){
+    :root{--card:200px;--gap:12px}
+    h2{font-size:30px}.more{font-size:16px}.arrow{display:none}.wrap{padding:8px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h2 id="heading"></h2><a class="more" id="more" target="_blank" rel="noopener">עוד ←</a></header>
+  <div class="stage">
+    <button class="arrow prev" aria-label="הקודמים">›</button>
+    <div class="strip" id="strip"></div>
+    <button class="arrow next" aria-label="הבאים">‹</button>
+  </div>
+</div>
+<script>
+/* ===== החלק היחיד שצריך לערוך. הסדר כאן = הסדר באתר, מימין לשמאל =====
+   link  – קישור יוטיוב בכל צורה (shorts / watch / youtu.be). "לא רשום" מספיק.
+   title – משפט קצר
+   isNew – true מציג תג NEW
+   cover – לא חובה: כתובת של תמונת שער אחרת                                  */
+const HEADING  = "פרפל פלייליסט";
+const MORE_URL = "https://www.instagram.com/bc_hapoelholon/";   // ריק = הקישור מוסתר
+const VIDEOS = [
+  { link:"https://www.youtube.com/watch?v=aua0B9Ct3xo", title:"ריספקט לסאנוגו", isNew:true },
+  { link:"https://www.youtube.com/watch?v=ca8oZ6OsAuE", title:"לוגו נולד" },
+];
+/* =================================== */
+const $ = s => document.querySelector(s), strip = $("#strip");
+const add = (p, tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; p.append(e); return e; };
+const videoId = link => (link.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+$("#heading").textContent = HEADING;
+if(MORE_URL) $("#more").href = MORE_URL; else $("#more").hidden = true;
+
+/* שער: קודם האנכי של יוטיוב, ואם עוד לא נוצר – מרכז התמונה הרחבה.
+   כשתמונה חסרה יוטיוב מחזיר ריבוע אפור ברוחב 120, ולכן בודקים גם רוחב. */
+function setCover(img, id, own){
+  const list = [own, ...["oardefault","maxresdefault","hqdefault"].map(n => `https://i.ytimg.com/vi/${id}/${n}.jpg`)].filter(Boolean);
+  const next = () => { if(list.length) img.src = list.shift(); };
+  img.onload = () => { if(img.naturalWidth <= 120) next(); };
+  img.onerror = next;
+  next();
+}
+
+let stop = null;                       // סוגר את הסרטון שמתנגן כרגע
+VIDEOS.forEach(v => {
+  const id = videoId(v.link); if(!id) return;
+  const card = add(strip, "div", "card"), hit = add(card, "button");
+  hit.setAttribute("aria-label", "נגן: " + v.title);
+  const img = add(hit, "img"); img.alt = ""; setCover(img, id, v.cover);
+  add(hit, "span", "shade"); add(hit, "span", "play");
+  if(v.isNew) add(hit, "span", "new", "NEW");
+  add(hit, "span", "title", v.title);
+  hit.onclick = () => {
+    if(stop) stop();
+    const f = add(card, "iframe");
+    f.title = v.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+    hit.hidden = true;
+    stop = () => { f.remove(); hit.hidden = false; stop = null; };
+  };
+});
+
+const prev = $(".prev"), next = $(".next");
+function arrows(){                     // ב-RTL הערך של scrollLeft שלילי
+  const x = Math.abs(strip.scrollLeft), max = strip.scrollWidth - strip.clientWidth;
+  prev.hidden = x < 5; next.hidden = x > max - 5;
+}
+const page = d => strip.scrollBy({left: d * strip.clientWidth * .8, behavior:"smooth"});
+prev.onclick = () => page(1); next.onclick = () => page(-1);
+strip.addEventListener("scroll", arrows, {passive:true}); addEventListener("resize", arrows); arrows();
+</script>
+</body>
+</html>
