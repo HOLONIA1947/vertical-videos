@@ -120,7 +120,7 @@ function playFile(card, hit, v){
   mute.onclick = () => { p.muted = !p.muted; label(); };
   label();
   hit.hidden = true;
-  stop = () => { p.onpause = null; p.pause(); p.remove(); icon.remove(); mute.remove(); hit.hidden = false; stop = null; };
+  stop = () => { p.onpause = p.onended = null; p.pause(); p.removeAttribute("src"); p.load(); p.remove(); icon.remove(); mute.remove(); hit.hidden = false; stop = null; };
   p.onended = stop;
   p.src = v.file;
   p.play().catch(() => p.classList.add("paused"));   // הדפדפן חסם ניגון: מציגים Play
