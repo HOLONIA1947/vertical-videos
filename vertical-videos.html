@@ -16,8 +16,6 @@
   .wrap{max-width:1240px;margin:0 auto;padding:12px 16px}
   header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
   h2{font-size:42px;line-height:1.1}
-  .more{color:var(--purple);font-size:18px;text-decoration:none}
-  .more:hover{text-decoration:underline}
 
   .stage{position:relative}
   .strip{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
@@ -59,13 +57,13 @@
 
   @media (max-width:600px){
     :root{--card:200px;--gap:12px}
-    h2{font-size:30px}.more{font-size:16px}.arrow{display:none}.wrap{padding:8px 10px}
+    h2{font-size:30px}.arrow{display:none}.wrap{padding:8px 10px}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h2 id="heading"></h2><a class="more" id="more" target="_blank" rel="noopener">עוד ←</a></header>
+  <header><h2 id="heading"></h2></header>
   <div class="stage">
     <button class="arrow prev" aria-label="הקודמים">›</button>
     <div class="strip" id="strip"></div>
@@ -80,7 +78,6 @@
    isNew – true מציג תג NEW
    cover – לא חובה: כתובת של תמונת שער אחרת                                  */
 const HEADING  = "פרפל פלייליסט";
-const MORE_URL = "https://www.instagram.com/bc_hapoelholon/";   // ריק = הקישור מוסתר
 const VIDEOS = [
   { link:"https://www.youtube.com/watch?v=DzhZEjeodhw", file:"web/ball-control.mp4", title:"כדור בשליטה", isNew:true },
   { link:"https://www.youtube.com/watch?v=Ydz9qO1rX7Q", file:"web/new-jersey.mp4", cover:"web/new-jersey.jpg", title:"גופיה חדשה נולדה", isNew:true },
@@ -94,7 +91,6 @@ const $ = s => document.querySelector(s), strip = $("#strip");
 const add = (p, tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; p.append(e); return e; };
 const videoId = link => (link.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
 $("#heading").textContent = HEADING;
-if(MORE_URL) $("#more").href = MORE_URL; else $("#more").hidden = true;
 
 /* שער: קודם האנכי של יוטיוב, ואם עוד לא נוצר – מרכז התמונה הרחבה.
    כשתמונה חסרה יוטיוב מחזיר ריבוע אפור ברוחב 120, ולכן בודקים גם רוחב. */
