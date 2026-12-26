@@ -2,3 +2,5 @@
 *
 !.gitignore
 !vertical-videos.html
+!web/
+!web/*.mp4
